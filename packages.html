@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>南医大课表 · 安装包</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#f3f3f6; --card:#fff; --ink:#111116; --ink2:#3c3c43; --sub:#8a8a93;
+    --line:rgba(0,0,0,.09); --accent:#4f46e5; --ok:#0a7f52; --warn:#b45309;
+    --shadow:0 2px 6px rgba(16,16,24,.05), 0 18px 44px rgba(16,16,24,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0b0f; --card:#16161b; --ink:#f5f5f7; --ink2:#d3d3da; --sub:#8d8d98;
+      --line:rgba(255,255,255,.10); --ok:#4ade80; --warn:#fbbf24;
+      --shadow:0 2px 6px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.4); }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased;padding:38px 22px 56px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:25px;letter-spacing:-.5px}
+  .lead{margin:0 0 26px;color:var(--sub);font-size:13.5px;line-height:1.7}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr} }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  }
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+    font-size:11.5px;font-weight:750;letter-spacing:.08em;padding:5px 10px;border-radius:999px;
+  }
+  .tag.ios{background:rgba(79,70,229,.12);color:var(--accent)}
+  .tag.and{background:rgba(10,127,82,.12);color:var(--ok)}
+  h2{margin:12px 0 4px;font-size:17.5px;letter-spacing:-.2px}
+  .desc{margin:0 0 16px;font-size:12.8px;color:var(--sub);line-height:1.7}
+  .qr{width:100%;max-width:220px;display:block;margin:0 auto 14px;border-radius:14px;
+    background:#fff;padding:10px;border:1px solid var(--line)}
+  .steps{margin:0 0 16px;padding:0;list-style:none;font-size:12.8px;color:var(--ink2);line-height:1.75}
+  .steps li{padding-left:20px;position:relative}
+  .steps li.dim{color:var(--sub)}
+  .steps li::before{
+    content:"";position:absolute;left:4px;top:8px;width:5px;height:5px;border-radius:50%;
+    background:var(--accent);opacity:.75;
+  }
+  .card.and .steps li.dim{color:var(--sub)}
+  .steps li::before{background:var(--ok)}
+  .btn{
+    display:block;margin-top:auto;text-align:center;text-decoration:none;border:0;cursor:pointer;
+    padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-family:inherit;
+    font-size:14.5px;font-weight:700;
+  }
+  .btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);margin-top:9px;font-weight:600}
+  .btn:active{transform:scale(.985)}
+  .note{
+    margin-top:26px;font-size:12.6px;line-height:1.85;color:var(--sub);
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+  }
+  .note b{color:var(--ink2)}
+  .copied{color:var(--ok);font-weight:700}
+  .foot{margin-top:26px;text-align:center;font-size:12px;color:var(--sub);line-height:1.8}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<div class="wrap">
+  <h1>南医大课表 · 安装包</h1>
+  <p class="lead">两个平台各一份。苹果给文件，安卓给二维码。转发时把这一页截图，或者把下面的压缩包直接发过去。</p>
+
+  <div class="grid">
+    <!-- 苹果 -->
+    <div class="card">
+      <span class="tag ios">iOS · iPhone / iPad</span>
+      <h2>描述文件（真正的安装包）</h2>
+      <p class="desc">下载 <code>.mobileconfig</code>，装完桌面出现「南医大课表」图标，点开全屏、没有地址栏。</p>
+      <img class="qr" src="qr-ios.png" alt="苹果安装二维码">
+      <ul class="steps">
+        <li>用 iPhone 相机扫上面的码，或点下面的按钮下载</li>
+        <li>设置 → 顶部「已下载描述文件」→ 安装 → 输密码</li>
+        <li class="dim">没弹出安装提示？去「文件」App → 下载 → 点那个 .mobileconfig</li>
+        <li>回桌面，图标就在那儿了</li>
+      </ul>
+      <a class="btn" href="kb.mobileconfig">下载苹果安装文件（.mobileconfig）</a>
+      <button class="btn ghost" data-copy="ios">复制下载链接</button>
+    </div>
+
+    <!-- 安卓 -->
+    <div class="card and">
+      <span class="tag and">Android · 安卓</span>
+      <h2>安装包（APK）</h2>
+      <p class="desc">直接下 APK 装成 App，桌面有图标，<b>不联网也能看课表</b>，导出 .ics / 导出备份都能真正存进手机。安卓就这一条安装渠道。</p>
+      <img class="qr" src="qr-android.png" alt="安卓安装二维码">
+      <ul class="steps">
+        <li>用手机浏览器扫上面的码，或直接打开链接（微信里点开的要先「在浏览器打开」）</li>
+        <li>点「下载安装包（APK）」→ 装的时候允许「未知来源应用」</li>
+        <li class="dim">提示「未知来源 / 未经安全检测」是正常的（没上架应用商店），选「允许 / 仍要安装」</li>
+        <li class="dim">这个 APK 没有联网权限，课表只存在他自己手机里</li>
+      </ul>
+      <a class="btn" href="南医大课表.apk" download data-keep>下载安卓安装包（.apk）</a>
+      <button class="btn ghost" data-copy="android">复制安卓安装页链接</button>
+      <a class="btn ghost" href="install.html" target="_blank" rel="noopener">在本机打开安装说明页</a>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>安卓为什么要用 APK？</b>网页应用在安卓浏览器里「下载文件」经常被拦，「导出 .ics」「导出备份」点了没反应。APK 是 WebView 版，导出走系统保存，稳稳存进手机「下载」里。<br>
+
+    <b>苹果的那个文件安全吗？</b>它只是个「桌面快捷方式」，里面写着你的网址和图标，不联网、不读通讯录和照片、不改系统设置。<b>未签名是正常的</b>（我不是苹果认证开发者）。不想要：设置 → 通用 → VPN与设备管理 → 移除描述文件。<br><br>
+    <b>装好之后能干什么：</b>断网也能打开（课表缓存在手机里）；<b>长按课程卡</b>可以改课、换教室、加选修；设置里能「导出 .ics」把整学期课表加进手机日历，每节课提前 15 分钟提醒；10 套风格、可以换成自己的背景图（最多 50 张）；课表还能导出备份，换手机时导回去。<br><br>
+    <b>怎么换成自己的课表？</b>先去学校教务系统
+    <code>https://zhjw.smu.edu.cn/new/welcome.page?ui=new</code>
+    登录后把整学期课表导出成 Excel（.xls / .xlsx / .csv，带「周次 / 日期 / 星期」的那张表），
+    再回 App 里「设置 → 课表 → 导入课表（Excel）」选这张表就行。日期对不上就去「设置 → 学期 → 第一周周一」改一下。
+  </div>
+
+  <div class="foot">
+    链接里带分享凭证，别公开发到群里。二维码是给熟人扫的。<br>
+    课表数据存在各自手机上，别人装的是他们自己导入的课表。
+  </div>
+</div>
+<script>
+  /* 迁移后不写死域名：按当前访问地址拼，换域名/换平台都不用改代码 */
+  var BASE = location.href.replace(/[^\/]*$/, '');
+  var LINKS = {
+    ios: BASE + 'kb.mobileconfig',
+    android: BASE + 'install.html'
+  };
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    var old = btn.textContent;
+    btn.onclick = function(){
+      var url = LINKS[btn.getAttribute('data-copy')];
+      var done = function(){
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, function(){ prompt('复制这个链接：', url); });
+      } else {
+        prompt('复制这个链接：', url);
+      }
+    };
+  });
+
+  /* 站点的分享凭证在查询串里，子链接（APK / 安装页）要带上，否则 403 */
+  document.querySelectorAll('a[data-keep]').forEach(function(a){
+    a.href = a.getAttribute('href') + location.search;
+  });
+</script>
+</body>
+</html>

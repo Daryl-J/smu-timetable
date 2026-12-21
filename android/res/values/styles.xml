@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 无 ActionBar 全屏 WebView；状态栏/导航栏颜色由 MainActivity 按亮暗模式在运行时覆盖。 -->
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/boot_bg</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

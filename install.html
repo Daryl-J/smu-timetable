@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>南医大课表 · 装到手机</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<style>
+  :root{
+    --bg:#f4f4f7; --card:#fff; --ink:#111116; --ink2:#3c3c43; --sub:#8a8a93;
+    --line:rgba(0,0,0,.08); --accent:#4f46e5; --accent2:#7c74ff;
+    --ok:#0a7f52; --warn:#b45309; --warnbg:rgba(255,150,60,.10); --warnline:rgba(255,150,60,.30);
+    --shadow:0 2px 6px rgba(16,16,24,.05), 0 16px 40px rgba(16,16,24,.08);
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-drawer:cubic-bezier(.32,.72,0,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0b0f; --card:#16161b; --ink:#f5f5f7; --ink2:#d3d3da; --sub:#8d8d98;
+      --line:rgba(255,255,255,.10); --ok:#4ade80; --warn:#fbbf24; --warnbg:rgba(255,150,60,.13);
+      --warnline:rgba(255,150,60,.28);
+      --shadow:0 2px 6px rgba(0,0,0,.5), 0 16px 40px rgba(0,0,0,.4); }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior:none}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(env(safe-area-inset-top) + 30px) 20px calc(env(safe-area-inset-bottom) + 44px);
+  }
+  button,a,summary{
+    touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  .hero{text-align:center;margin-bottom:22px}
+  .hero img{width:82px;height:82px;border-radius:19px;box-shadow:0 10px 26px rgba(79,70,229,.32);margin-bottom:14px}
+  h1{margin:0;font-size:26px;letter-spacing:-.7px;line-height:1.25}
+  .lead{margin:9px 0 0;color:var(--sub);font-size:13.5px;line-height:1.65}
+  .lead b{color:var(--ink2)}
+
+  /* 微信等内置浏览器提示 */
+  .inapp{display:none;margin-bottom:18px;padding:14px 16px;border-radius:16px;
+    background:var(--warnbg);border:1px solid var(--warnline);color:var(--ink2);
+    font-size:13px;line-height:1.7}
+  .inapp.show{display:block}
+  .inapp b{color:var(--warn)}
+  .inapp .path{font-weight:650}
+
+  /* 平台切换 */
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:5px;box-shadow:var(--shadow);margin-bottom:18px}
+  .tabs button{
+    flex:1;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    padding:11px 8px;border-radius:10px;font-size:14px;font-weight:650;color:var(--sub);
+    transition:background .16s var(--ease-out),color .16s var(--ease-out),transform .14s var(--ease-out);
+  }
+  .tabs button:active{transform:scale(.97)}
+  .tabs button.on{background:var(--accent);color:#fff}
+  .tabs button .ico{margin-right:5px}
+
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .24s var(--ease-out) both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:20px 18px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.28)}
+  .card + .card{margin-top:14px}
+
+  .step{display:flex;gap:13px;padding:0 0 18px}
+  .step:last-of-type{padding-bottom:4px}
+  .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:12.5px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+  .t{font-size:15px;font-weight:680;letter-spacing:-.1px;line-height:1.4}
+  .d{font-size:13px;color:var(--sub);line-height:1.65;margin-top:4px}
+  .d b{color:var(--ink2)}
+  kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:rgba(127,127,127,.16);
+    padding:1.5px 6px;border-radius:6px;color:var(--ink2);white-space:nowrap}
+
+  .btn{
+    display:block;width:100%;text-align:center;text-decoration:none;border:0;cursor:pointer;
+    padding:16px;border-radius:15px;background:var(--accent);color:#fff;font-family:inherit;
+    font-size:16px;font-weight:750;letter-spacing:-.2px;box-shadow:0 12px 26px rgba(79,70,229,.3);
+    margin-top:16px;transition:transform .14s var(--ease-out),filter .16s var(--ease-out);
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);
+    box-shadow:none;font-size:14px;font-weight:600;padding:13px;margin-top:9px}
+  .btn.green{background:var(--ok);box-shadow:0 12px 26px rgba(10,127,82,.28)}
+  .btn.big{font-size:17px;padding:19px;margin-top:0;letter-spacing:-.3px}
+
+  /* 主路径（APK）那块：第一眼就要看到 */
+  .go-wrap{text-align:center}
+  .go-note{margin:11px 0 0;font-size:12.5px;color:var(--sub);line-height:1.7}
+  .go-note b{color:var(--ink2)}
+  .apk-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .apk-meta span{font-size:11.5px;color:var(--sub);background:rgba(127,127,127,.12);
+    padding:3.5px 9px;border-radius:999px;white-space:nowrap}
+
+  /* 浏览器名：既是标签也是强调，换 UA 时这里跟着变 */
+  .brw{font-weight:750;color:var(--ink)}
+  .chip{display:inline-block;font-size:11.5px;font-weight:750;letter-spacing:.02em;
+    padding:3.5px 9px;border-radius:999px;background:rgba(79,70,229,.12);
+    color:var(--accent);margin-bottom:9px}
+  .url{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:rgba(127,127,127,.14);
+    padding:2px 6px;border-radius:6px;color:var(--ink2);word-break:break-all}
+  a.url{text-decoration:none;display:inline-block;margin-top:2px}
+
+  .why{margin-top:14px;font-size:12.5px;color:var(--sub);line-height:1.75;
+    border-left:2px solid var(--line);padding-left:12px}
+
+  h2.sec{font-size:13px;letter-spacing:.14em;color:var(--sub);font-weight:750;
+    margin:30px 0 12px;padding-left:2px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;margin-bottom:9px;box-shadow:var(--shadow)}
+  details summary{font-size:14px;font-weight:650;cursor:pointer;list-style:none;color:var(--ink)}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"＋";float:right;color:var(--sub);font-weight:600}
+  details[open] summary::after{content:"－"}
+  details p{margin:10px 0 0;font-size:13px;color:var(--sub);line-height:1.75}
+  details p b{color:var(--ink2)}
+
+  .qrs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    text-align:center;box-shadow:var(--shadow)}
+  .qr img{width:100%;max-width:160px;display:block;margin:0 auto 8px;border-radius:10px;background:#fff}
+  .qr span{font-size:12px;color:var(--sub);font-weight:600}
+  .qr em{display:block;font-style:normal;font-size:11px;color:var(--sub);opacity:.7;margin-top:2px}
+
+  .foot{margin-top:26px;text-align:center;font-size:12px;color:var(--sub);line-height:1.9}
+  .foot b{color:var(--ink2)}
+  @media (hover: hover) and (pointer: fine){
+    .btn:hover{filter:brightness(1.06)}
+    .btn.ghost:hover{background:rgba(127,127,127,.06)}
+    .tabs button:not(.on):hover{color:var(--ink)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .panel.on{animation:none}
+    .tabs button,.btn{transition:none}
+  }
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="icon-180.png" alt="南医大课表">
+    <h1>把课表装到手机上</h1>
+    <p class="lead">半分钟的事。<b>先看清你是安卓还是苹果</b>，照着点就行。</p>
+  </div>
+
+  <div class="inapp" id="inapp">
+    <b>你现在在 App 里打开的，装不了。</b><br>
+    先点右上角「⋯」→「在浏览器打开」，回到这一页再操作。<br>
+    安卓会跳到你手机自带的浏览器（不用特意去装 Chrome），苹果会跳到 Safari。
+  </div>
+
+  <div class="tabs">
+    <button data-os="android"><span class="ico">🤖</span>我是安卓</button>
+    <button data-os="ios"><span class="ico">🍎</span>我是苹果</button>
+  </div>
+
+  <!-- ============ 安卓 ============ -->
+  <section class="panel" data-panel="android">
+    <!-- 主路径：直接下 APK（安卓 WebView 版，导出课表/备份能真正存成文件） -->
+    <div class="card">
+      <div class="go-wrap">
+        <a class="btn green big" href="南医大课表.apk" download data-keep>下载安装包（APK）</a>
+        <p class="go-note">这是完整的安卓 App，装完桌面上就有图标，<b>不联网也能看课表</b>。<b>导出 .ics、导出备份也能直接存进手机</b>。</p>
+        <div class="apk-meta"><span>约 400 KB</span><span>不用连电脑</span><span>不联网也能用</span></div>
+      </div>
+    </div>
+
+    <!-- 安装三步：安卓只保留 APK 这一条渠道 -->
+    <div class="card">
+      <div class="chip" id="andChip">安卓 · 安装步骤</div>
+      <div class="t" id="andTitle">下载后照这三步装好</div>
+      <div class="d" id="andLead">正在识别你当前的打开方式…</div>
+      <div id="andSteps"></div>
+      <button class="btn" data-copy>复制本页链接，粘到浏览器打开</button>
+      <div class="why">装的时候安卓会提示「未知来源」或「未经安全检测」——那是自己安装应用的正常提示，选<b>允许 / 仍要安装</b>就行。装完打开就是课表。</div>
+    </div>
+  </section>
+
+  <!-- ============ 苹果 ============ -->
+  <section class="panel" data-panel="ios">
+    <div class="card">
+      <div class="step">
+        <span class="n">1</span>
+        <div><div class="t">用 Safari 打开这个页面</div>
+          <div class="d">苹果只认 Safari。微信、QQ 里点开的都不行，得先「在浏览器打开」。</div></div>
+      </div>
+      <div class="step">
+        <span class="n">2</span>
+        <div><div class="t">点下面的按钮，下载安装文件</div>
+          <div class="d">会弹「此网站正尝试下载一个配置描述文件」，点<b>允许</b>。</div></div>
+      </div>
+      <div class="step">
+        <span class="n">3</span>
+        <div><div class="t">去「设置」里安装</div>
+          <div class="d">设置 → 顶部「<b>已下载描述文件</b>」→ 右上角<b>安装</b> → 输锁屏密码 → 再点<b>安装</b>。</div></div>
+      </div>
+      <div class="step">
+        <span class="n">4</span>
+        <div><div class="t">回桌面，图标在那儿了</div>
+          <div class="d">紫色日历图标，点开就是当天课表，全屏。</div></div>
+      </div>
+      <a class="btn" href="kb.mobileconfig" data-keep>下载安装文件</a>
+      <div class="why">装的时候显示「<b>未签名</b>」是正常的。它不是 App Store 的 App，只是个桌面快捷方式，里面写着网址和图标，不联网、不读通讯录照片、不改系统设置。</div>
+    </div>
+    <div class="card">
+      <div class="t" style="margin-bottom:6px">懒得装文件？有更快的一条</div>
+      <div class="d">Safari 打开课表 → 底部<b>分享</b>按钮 →「<b>添加到主屏幕</b>」→ 添加。效果几乎一样，只是图标是网页截图，还不用装任何东西。</div>
+    </div>
+  </section>
+
+  <!-- ============ 二维码 ============ -->
+  <h2 class="sec">用电脑看的话，扫这个</h2>
+  <div class="qrs">
+    <div class="qr"><img src="qr-android.png" alt="安卓二维码"><span>安卓 · 手机浏览器扫</span><em>下载 APK / 打开安装页</em></div>
+    <div class="qr"><img src="qr-ios.png" alt="苹果二维码"><span>苹果 · 相机扫</span><em>直接下载安装文件</em></div>
+  </div>
+
+  <!-- ============ 能做什么 ============ -->
+  <h2 class="sec">装好之后能干什么</h2>
+  <div class="card">
+    <div class="step"><span class="n">📶</span>
+      <div><div class="t">断网也能看</div>
+        <div class="d">教学楼信号差、地铁上没网都没关系，课表已经缓存在手机里，打开就有。</div></div>
+    </div>
+    <div class="step"><span class="n">✏️</span>
+      <div><div class="t">长按课程卡就能改</div>
+        <div class="d">调课、换教室、加一节选修——<b>长按</b>那张卡就能编辑或删除，右上角小圆点表示这节是你改过的。<br>
+        点列表右上角的 <b>＋</b> 可以新增一节课。</div></div>
+    </div>
+    <div class="step"><span class="n">📅</span>
+      <div><div class="t">可以导进系统日历</div>
+        <div class="d">设置 → 课表 →「导出 .ics」，点开就能加进手机日历，每节课<b>提前 15 分钟提醒</b>。</div></div>
+    </div>
+    <div class="step"><span class="n">🎨</span>
+      <div><div class="t">10 套风格 + 自己的背景图</div>
+        <div class="d">设置里换风格、换背景，也能从相册选自己的图（最多 50 张，点缩略图切换）。改完只存在你手机上。</div></div>
+    </div>
+    <div class="step"><span class="n">📦</span>
+      <div><div class="t">课表能备份</div>
+        <div class="d">设置 →「导出备份」存一份 JSON；换手机时导入回去，作息、风格、手动改过的课都在。</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 换成自己的课表 ============ -->
+  <h2 class="sec">课表从教务系统导出</h2>
+  <div class="card">
+    <div class="step">
+      <span class="n">1</span>
+      <div><div class="t">先去教务系统导出课表</div>
+        <div class="d">网址：<a class="url" href="https://zhjw.smu.edu.cn/new/welcome.page?ui=new" target="_blank" rel="noopener">https://zhjw.smu.edu.cn/new/welcome.page?ui=new</a><br>
+        登录后找到课表查询，把整学期课表<b>导出成 Excel</b>（.xls / .xlsx / .csv，要带「周次 / 日期 / 星期」的那张表）。</div></div>
+    </div>
+    <div class="step">
+      <span class="n">2</span>
+      <div><div class="t">回 App 里导入这张表</div>
+        <div class="d">课表页 → 设置 → 课表 → <b>导入课表（Excel）</b> → 选刚下载的文件，几秒就好。</div></div>
+    </div>
+    <div class="step">
+      <span class="n">3</span>
+      <div><div class="t">日期对不上就改第一周</div>
+        <div class="d">设置 → 学期 → <b>第一周周一</b>，改成你开学第一周的周一，整学期日期会自动重算。</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 常见问题 ============ -->
+  <h2 class="sec">装不上？看这里</h2>
+
+  <details>
+    <summary>这个 APK 是什么？安全吗？</summary>
+    <p>是完整的安卓 App：装完图标在桌面/应用列表里，<b>不联网也能看课表</b>，<b>导出 .ics 和导出备份会真的存成文件</b>（存进手机「下载」）。</p>
+    <p>它没有上架任何应用商店（所以会提示「未知来源」），也<b>没有联网权限</b>——课表只存在你自己手机里，不会上传到任何服务器。</p>
+  </details>
+
+  <details>
+    <summary>点了下载没反应 / 下到一半失败</summary>
+    <p>九成是在<b>微信、QQ、微博、钉钉、支付宝这类 App 里</b>打开的，它们不让下载 APK。<br>
+    点右上角 ⋯ →「<b>在浏览器打开</b>」，回到这一页再点绿色按钮。</p>
+    <p>如果浏览器里也点不动：用页面上的「<b>复制本页链接</b>」，粘到浏览器地址栏重新打开再点。</p>
+  </details>
+
+  <details>
+    <summary>提示「未知来源」「未经安全检测」怎么办</summary>
+    <p>这是自己安装应用的正常提示（因为它没上架应用商店）。选<b>允许 / 仍要安装 / 继续安装</b>即可。<br>
+    华为、小米如果拦得比较狠：到<b>设置 → 安全 → 安装外部来源应用</b>，把「浏览器」或「文件管理」打开，再回去点安装包。</p>
+  </details>
+
+  <details>
+    <summary>苹果下载完没弹出安装提示</summary>
+    <p>打开「<b>文件</b>」App → 下载 → 点那个 <kbd>.mobileconfig</kbd> 文件，同样会跳到设置里安装。<br>
+    还不行就用 Safari 的「分享 → 添加到主屏幕」，不用装文件也能用。</p>
+  </details>
+
+  <details>
+    <summary>安卓装完图标是圆的、形状怪</summary>
+    <p>正常。安卓会按你手机的主题把图标裁成圆形、方形或水滴形，里面的日历不会变形。</p>
+  </details>
+
+  <details>
+    <summary>会不会看到别人的课表？</summary>
+    <p>不会。课表数据存在你自己手机本地，不上传服务器。换背景、改作息也一样，只有你自己能看到。</p>
+  </details>
+
+  <details>
+    <summary>课表更新了要重装吗？</summary>
+    <p>不用。网页更新了，你打开就是新的。只有「换学期、要换一份课表」这种，才需要进设置重新导入一次。</p>
+  </details>
+
+  <details>
+    <summary>打开显示「示例课表」，怎么换成自己的？</summary>
+    <p>内置的那份是<b>示例</b>，方便你先看效果。换成自己的，两步：<br>
+    ① 先上教务系统 <a class="url" href="https://zhjw.smu.edu.cn/new/welcome.page?ui=new" target="_blank" rel="noopener">https://zhjw.smu.edu.cn/new/welcome.page?ui=new</a> 把课表导出成 Excel；<br>
+    ② 回 App 进<b>设置 → 课表 → 导入课表（Excel）</b>，选那张表（.xls / .xlsx / .csv，要带「周次 / 日期 / 星期」），几秒就好。<br>
+    个别课临时调了时间，<b>长按那张课程卡</b>直接改。</p>
+  </details>
+
+  <details>
+    <summary>导入后日期对不上怎么办</summary>
+    <p>到<b>设置 → 学期 → 第一周周一</b>，改成你这学期第一周周一的日期，整学期的日期会自动跟着重算。</p>
+  </details>
+
+  <details>
+    <summary>不想用了怎么删</summary>
+    <p><b>安卓</b>：长按桌面图标 → 卸载 / 移除。<br>
+    <b>苹果</b>：长按图标 → 删除 App / 移除书签。<br>
+    装过描述文件的，再去 设置 → 通用 → VPN与设备管理 → 点「南医大课表 · 主屏图标」→ 移除描述文件。</p>
+  </details>
+
+  <div class="foot">
+    这个链接带访问凭证，<b>别发到大群里</b>，私下发就行。<br>
+    对方装好后，可以在设置里导入自己的课表。
+  </div>
+</div>
+
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+
+  /* ---------- 1. App 内置浏览器（微信/QQ/微博/钉钉/支付宝…）：不让装，必须先跳出去 ---------- */
+  var isQQApp = /QQ\//i.test(ua) && !/MQQBrowser/i.test(ua);   /* QQ 浏览器不算 App 内置 */
+  var inAppName = /MicroMessenger/i.test(ua) ? '微信'
+                : isQQApp ? 'QQ'
+                : /Weibo/i.test(ua) ? '微博'
+                : /DingTalk/i.test(ua) ? '钉钉'
+                : /AlipayClient/i.test(ua) ? '支付宝'
+                : /BytedanceWebview|aweme|newsarticle/i.test(ua) ? '抖音 / 头条'
+                : /baiduboxapp/i.test(ua) ? '百度 App' : '';
+  var isInApp = !!inAppName;
+
+  var os = /Android/i.test(ua) ? 'android'
+         : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'ios'
+         : '';
+
+  if(isInApp){
+    var box = document.getElementById('inapp');
+    box.classList.add('show');
+    box.innerHTML = '<b>你现在在' + inAppName + '里打开的，装不了、也下不了 APK。</b><br>' +
+      '先点' + (/MicroMessenger/i.test(ua) ? '右上角「⋯」' : '右上角菜单') + '→「<b>在浏览器打开</b>」，回到这一页再操作。<br>' +
+      (/Android/i.test(ua)
+        ? '安卓会跳到手机自带的浏览器，<b>不用特意去装 Chrome</b>。'
+        : '苹果会跳到 Safari。');
+  }
+
+  /* ---------- 2. 安卓只留一条渠道：下载并安装 APK 的三步 ---------- */
+  function renderAndroid(){
+    var chip  = document.getElementById('andChip');
+    var lead  = document.getElementById('andLead');
+    var title = document.getElementById('andTitle');
+    var host  = document.getElementById('andSteps');
+    if(!host) return;
+
+    var steps;
+    if(isInApp){
+      chip.textContent  = '安卓 · ' + inAppName + ' 内置浏览器';
+      title.textContent = '先在浏览器里打开，再下载安装';
+      lead.innerHTML = '你现在在 <b class="brw">' + inAppName + '</b> 里，这里<b>下载不了 APK</b>。' +
+        '先点右上角菜单里的「<b>在浏览器打开</b>」，回到这一页，再点上面的绿色按钮。';
+      steps = [
+        { t: '先离开' + inAppName,
+          d: '点右上角「⋯」→「<b>在浏览器打开</b>」（有的叫「在默认浏览器打开」）。' +
+             '回到这一页后，点上面的绿色按钮下载。' },
+        { t: '下载完成后点安装',
+          d: '浏览器的下载提示里直接点「<b>安装</b>」；' +
+             '也可以到「文件管理 → 下载」里找到 <b>南医大课表.apk</b> 点开。' },
+        { t: '允许「未知来源」，装完就有图标',
+          d: '会弹「禁止安装未知来源应用」→ 选<b>允许</b>（有的手机要去设置里给浏览器打开权限）。' +
+             '提示「未经安全检测」时选<b>仍要安装 / 继续安装</b>。' }
+      ];
+    } else {
+      chip.textContent  = '安卓 · 安装步骤';
+      title.textContent = '下载后照这三步装好';
+      lead.innerHTML = '绿色按钮下载的是完整 App（约 400 KB），<b>不联网也能看课表</b>，' +
+        '导出 .ics、导出备份都能真正存进手机。';
+      steps = [
+        { t: '点上面的绿色按钮下载',
+          d: '浏览器会开始下载 <b>南医大课表.apk</b>。如果点了没反应，' +
+             '用下面的「复制本页链接」粘到浏览器地址栏重新打开再点。' },
+        { t: '下载完成后点安装',
+          d: '在浏览器的下载提示里直接点「<b>安装</b>」；' +
+             '或到「文件管理 → 下载」里找到 <b>南医大课表.apk</b> 点开。' },
+        { t: '允许「未知来源」，装完就有图标',
+          d: '弹「禁止安装未知来源应用」时选<b>允许</b>（部分手机需要先去设置里给浏览器 / 文件管理开权限）；' +
+             '提示「未经安全检测」选<b>仍要安装</b>。装好后桌面出现「南医大课表」。' }
+      ];
+    }
+    host.innerHTML = steps.map(function(x, i){
+      return '<div class="step"><span class="n">' + (i + 1) + '</span>' +
+             '<div><div class="t">' + x.t + '</div><div class="d">' + x.d + '</div></div></div>';
+    }).join('');
+  }
+
+  /* 默认选中当前平台；认不出来就先显示安卓 */
+  function pick(key){
+    document.querySelectorAll('.tabs button').forEach(function(b){
+      b.classList.toggle('on', b.dataset.os === key);
+    });
+    document.querySelectorAll('.panel').forEach(function(p){
+      p.classList.toggle('on', p.dataset.panel === key);
+    });
+  }
+  renderAndroid();
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.onclick = function(){ pick(b.dataset.os); };
+  });
+  pick(os || 'android');
+
+  /* 复制本页链接（带分享凭证） */
+  var shareUrl = location.origin + location.pathname + location.search;
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    var old = btn.textContent;
+    btn.onclick = function(){
+      var done = function(){
+        btn.textContent = '已复制 ✓ 去浏览器粘贴';
+        setTimeout(function(){ btn.textContent = old; }, 2000);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(shareUrl).then(done, function(){ prompt('复制这个链接：', shareUrl); });
+      } else {
+        prompt('复制这个链接：', shareUrl);
+      }
+    };
+  });
+
+  /* 站点的分享凭证在查询串里，子链接（APK / index.html / .mobileconfig）都要带上，否则 403 */
+  document.querySelectorAll('a[data-keep]').forEach(function(a){
+    a.href = a.getAttribute('href') + location.search;
+  });
+})();
+</script>
+</body>
+</html>

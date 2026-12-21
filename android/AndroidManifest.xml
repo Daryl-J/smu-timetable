@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  南医大课表 · 安卓 WebView 外壳
+
+  课表本体完全离线（内嵌 assets），页面里没有任何联网请求。
+  只有两个例外需要 INTERNET（普通级权限，安装时不弹窗）：
+  游戏页的奶蛙小游戏、安装页的外链都会在系统浏览器里打开。
+  「天气」页已于 2026-11-06 下线，定位权限随之移除，安装时不再有任何隐私授权弹窗。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.smu.timetable"
+    android:versionCode="1"
+    android:versionName="1.0.0"
+    android:installLocation="auto">
+
+    <!-- 游戏 / 安装页的外链走系统浏览器；启动时查 version.json 也用它 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- 应用内更新：下载新 APK 后拉系统安装器（API 26+ 需声明，用户首次会被问一次「允许安装未知应用」） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- 老系统（API 21-28）把导出的 .ics / 备份 json 写进公共「下载」目录需要这个权限；
+         API 29+ 走 MediaStore，无需任何权限，所以用 maxSdkVersion 关掉。 -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <uses-sdk
+        android:minSdkVersion="21"
+        android:targetSdkVersion="34" />
+
+    <application
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="density|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>趣味互动 · 体验台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{ --bg:#f5f5f7; --ink:#101014; --sub:#7b7b85; --card:#fff; --line:rgba(0,0,0,.09); --acc:#4f46e5; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0b10; --ink:#f2f2f5; --sub:#8b8b96; --card:#15151b; --line:rgba(255,255,255,.10); --acc:#a5a1ff; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;
+       -webkit-font-smoothing:antialiased;padding:26px 24px 44px}
+  .wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:34px;align-items:start}
+  @media (max-width:880px){ .wrap{grid-template-columns:1fr;gap:22px} }
+  h1{font-size:21px;margin:0 0 6px;letter-spacing:-.4px}
+  .lead{font-size:13px;color:var(--sub);line-height:1.8;margin:0 0 20px}
+  .phone{border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#000;
+         box-shadow:0 20px 50px rgba(0,0,0,.18)}
+  iframe{width:100%;height:760px;border:0;display:block}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+  .item h3{margin:0 0 5px;font-size:14.5px;letter-spacing:-.2px}
+  .item p{margin:0;font-size:12.8px;color:var(--sub);line-height:1.75}
+  .item p.mini{margin-top:6px;font-size:12.2px;color:var(--ink2)}
+  .btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  button{font-family:inherit;font-size:13px;font-weight:650;padding:10px 15px;border-radius:11px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s}
+  button:active{transform:scale(.96)}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  .tip{margin-top:16px;font-size:12px;color:var(--sub);line-height:1.8;
+    border-left:2px solid var(--acc);padding-left:10px}
+  kbd{font-family:ui-monospace,monospace;font-size:11px;background:var(--line);border-radius:5px;padding:1.5px 5px}
+</style>
+<link rel="icon" href="favicon.ico">
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="phone"><iframe id="app" src="index.html?fx=1"></iframe></div>
+  </div>
+
+  <div>
+    <h1>趣味互动 · 体验台</h1>
+    <p class="lead">左边是真实页面，可以直接点、滑、切日期。下面几处是新加的互动。</p>
+
+    <div class="panel">
+      <div class="item">
+        <h3>① 按压涟漪</h3>
+        <p>点课程卡、日期格、按钮，触点会长出一圈涟漪散开；卡片同时轻微回弹。</p>
+      </div>
+      <div class="item">
+        <h3>② 上课倒计时</h3>
+        <p>正在上的那节课，右上角倒计时每秒跳动；<b>剩 10 分钟内</b>会变成 <kbd>还剩 3:42</kbd> 的秒级样式并轻微呼吸，进度条也在走。</p>
+      </div>
+      <div class="item">
+        <h3>③ 今日收工撒花（带音效）</h3>
+        <p>当天最后一节课结束后，第一次打开会自动撒一次彩色纸屑（每天只一次），<b>同时播一小段上行音阶</b>，并轻震一下。</p>
+        <p class="mini">想现在就听：在左边手机框里点一下底部那个「🎉 试放撒花」。</p>
+        <div class="btns">
+          <button class="primary" id="boom">重载手机页</button>
+        </div>
+      </div>
+      <div class="item">
+        <h3>④ 本周进度条</h3>
+        <p>日期条下面那条细线：今天是本周第几天就填到哪，周日正好填满。</p>
+      </div>
+      <div class="item">
+        <h3>⑤ 切日的动效</h3>
+        <p>左右滑动或点日期格：内容按方向滑入、卡片错峰浮起，日期条的滑块会「跟」过去（手机上还会轻震一下）。</p>
+      </div>
+      <div class="item">
+        <h3>⑥ 空状态呼吸</h3>
+        <p>没课那天，那个 ☕️ 会轻轻上下浮动，不会是一块死板的空白。</p>
+      </div>
+    </div>
+
+    <p class="tip">设置 → 外观 里有两个开关：<b>自动撒花</b>、<b>撒花音效</b>，都默认开。<br>
+    声音是浏览器现场合成的，不带任何音频文件；手机静音键打开时不会响。<br>
+    系统开了「减弱动态效果」时，这些动画会自动关掉。</p>
+  </div>
+</div>
+
+<script>
+  var app = document.getElementById('app');
+  document.getElementById('boom').onclick = function(){
+    app.src = 'index.html?fx=1&t=' + Date.now();
+  };
+  document.getElementById('reload').onclick = function(){
+    app.src = 'index.html?t=' + Date.now();
+  };
+</script>
+</body>
+</html>

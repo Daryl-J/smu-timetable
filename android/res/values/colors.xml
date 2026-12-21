@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 启动底色，和网页里的 <meta name="theme-color"> 对齐，避免冷启动闪白。 -->
+    <color name="boot_bg">#FFF4F4F6</color>
+</resources>
