@@ -5,7 +5,21 @@
 一个轻快、离线优先、可自托管的**课程表 PWA + 可选云同步后端 + 零 Gradle 安卓壳**。打开就是今天的课：时间、地点、老师、教学内容，一目了然。
 
 - **在线演示**：https://kb.060628.top（内置演示课表，可自行导入教务 Excel）
+- **三端下载**：[GitHub Releases v1.0.0](https://github.com/Daryl-J/smu-timetable/releases/tag/v1.0.0)（同步提供 iOS / Android / Windows / Web 离线包）
 - **数据安全**：默认纯前端运行，导入的课表与自定义壁纸保存在本机浏览器（`localStorage` / `IndexedDB`）；云端同步为完全可选功能。
+
+---
+
+## 三端下载与安装（v1.0.0）
+
+| 平台 | 安装包 / 方式 | 体积 | 安装说明 |
+| --- | --- | --- | --- |
+| **Android** | [`smu-timetable-android-v1.0.0.apk`](https://github.com/Daryl-J/smu-timetable/releases/download/v1.0.0/smu-timetable-android-v1.0.0.apk) | ~505 KB | 离线 WebView 外壳（Android 5.0+），下载直接安装；v1/v2/v3 签名已校验 |
+| **iOS** | [`smu-timetable-ios-v1.0.0.mobileconfig`](https://github.com/Daryl-J/smu-timetable/releases/download/v1.0.0/smu-timetable-ios-v1.0.0.mobileconfig) 或 Safari PWA | ~34 KB | 用 Safari 下载描述文件后到「设置 → 已下载描述文件」安装即可生成全屏主屏图标；也可在 Safari 打开在线演示点「分享 → 添加到主屏幕」（无需 Apple 开发者签名或重签） |
+| **Windows** | [`smu-timetable-windows-v1.0.0-portable.zip`](https://github.com/Daryl-J/smu-timetable/releases/download/v1.0.0/smu-timetable-windows-v1.0.0-portable.zip) | ~749 KB | 免安装便携版：解压后双击 `SMU-Timetable.exe`，自动启动本机固定端口 `127.0.0.1:43831` 离线服务并以独立应用窗口打开（零 Python/Node 依赖，托盘可重开/退出） |
+| **Web / 自托管** | [`smu-timetable-web-v1.0.0.zip`](https://github.com/Daryl-J/smu-timetable/releases/download/v1.0.0/smu-timetable-web-v1.0.0.zip) | ~736 KB | 纯静态 PWA 离线包，可直接托管到 Cloudflare / Netlify / Vercel / GitHub Pages |
+
+> **校验**：Release 内附 `SHA256SUMS.txt` 可核对文件完整性。Windows 首次运行若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」即可。
 
 ---
 
@@ -47,6 +61,7 @@ smu-timetable/
 ├── build_data.py              # 可选：生成 courses.json 脚本
 ├── build_walls.py             # 可选：批量压缩壁纸脚本
 ├── _verify.cjs                # 20 项无头 Chrome CDP 回归测试
+├── windows/                   # 零依赖 Windows 便携版启动器源码与打包脚本
 └── android/                   # 零 Gradle 安卓 APK 外壳源码与打包脚本
 ```
 
@@ -123,6 +138,19 @@ python android/build_apk.py
 ```
 
 若使用云同步功能，打包前请将 `android/src/com/smu/timetable/MainActivity.java` 与 `index.template.html` 中的 `https://kb.example.com` 替换为你自己的域名。
+
+---
+
+## 打包 Windows 便携版（可选）
+
+使用 Windows 自带的 `.NET Framework 4.x` `csc.exe` 编译，零第三方依赖（无需 Visual Studio / Electron / Tauri）：
+
+```powershell
+python build.py
+python windows/build_win.py --online-url https://kb.example.com/
+```
+
+生成的 `smu-timetable-windows-portable.zip` 内含 24 KB 原生无黑框启动器 `SMU-Timetable.exe` 与离线前端资源。
 
 ---
 
